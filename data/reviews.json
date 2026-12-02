@@ -1,0 +1,506 @@
+{
+  "product": "Kopi Gayo Arabika 250g",
+  "count": 50,
+  "reviews": [
+    {
+      "id": 1,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Sangat bagus, kualitas melebihi harga. Pengiriman cepat dan packing rapi.",
+      "topic": "kualitas",
+      "sentiment": "positive",
+      "author": "user_1000",
+      "date": "2026-11-01"
+    },
+    {
+      "id": 2,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Produk awet, sudah dipakai sebulan tanpa masalah. Recommended!",
+      "topic": "pengiriman",
+      "sentiment": "positive",
+      "author": "user_1001",
+      "date": "2026-11-02"
+    },
+    {
+      "id": 3,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Bahan premium, desain elegan, sangat puas dengan pembelian ini.",
+      "topic": "harga",
+      "sentiment": "positive",
+      "author": "user_1002",
+      "date": "2026-11-03"
+    },
+    {
+      "id": 4,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Harga terjangkau dan kualitas bagus, akan beli lagi.",
+      "topic": "baterai",
+      "sentiment": "positive",
+      "author": "user_1003",
+      "date": "2026-11-04"
+    },
+    {
+      "id": 5,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Fitur lengkap, mudah digunakan, baterai tahan lama.",
+      "topic": "packing",
+      "sentiment": "positive",
+      "author": "user_1004",
+      "date": "2026-11-05"
+    },
+    {
+      "id": 6,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Baterai cepat habis, tidak sesuai klaim penjual.",
+      "topic": "desain",
+      "sentiment": "negative",
+      "author": "user_1005",
+      "date": "2026-11-06"
+    },
+    {
+      "id": 7,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Packing asal-asalan, dus penyok saat sampai.",
+      "topic": "fitur",
+      "sentiment": "negative",
+      "author": "user_1006",
+      "date": "2026-11-07"
+    },
+    {
+      "id": 8,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Harga mahal untuk kualitas seperti ini.",
+      "topic": "pelayanan",
+      "sentiment": "negative",
+      "author": "user_1007",
+      "date": "2026-11-08"
+    },
+    {
+      "id": 9,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 3,
+      "text": "Cukup oke untuk pemakaian sehari-hari.",
+      "topic": "kualitas",
+      "sentiment": "neutral",
+      "author": "user_1008",
+      "date": "2026-11-09"
+    },
+    {
+      "id": 10,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 3,
+      "text": "Tidak buruk, tidak bagus. Netral saja.",
+      "topic": "pengiriman",
+      "sentiment": "neutral",
+      "author": "user_1009",
+      "date": "2026-11-10"
+    },
+    {
+      "id": 11,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Sangat bagus, kualitas melebihi harga. Pengiriman cepat dan packing rapi.",
+      "topic": "harga",
+      "sentiment": "positive",
+      "author": "user_1010",
+      "date": "2026-11-11"
+    },
+    {
+      "id": 12,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Produk awet, sudah dipakai sebulan tanpa masalah. Recommended!",
+      "topic": "baterai",
+      "sentiment": "positive",
+      "author": "user_1011",
+      "date": "2026-11-12"
+    },
+    {
+      "id": 13,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Bahan premium, desain elegan, sangat puas dengan pembelian ini.",
+      "topic": "packing",
+      "sentiment": "positive",
+      "author": "user_1012",
+      "date": "2026-11-13"
+    },
+    {
+      "id": 14,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Harga terjangkau dan kualitas bagus, akan beli lagi.",
+      "topic": "desain",
+      "sentiment": "positive",
+      "author": "user_1013",
+      "date": "2026-11-14"
+    },
+    {
+      "id": 15,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Fitur lengkap, mudah digunakan, baterai tahan lama.",
+      "topic": "fitur",
+      "sentiment": "positive",
+      "author": "user_1014",
+      "date": "2026-11-15"
+    },
+    {
+      "id": 16,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Baterai cepat habis, tidak sesuai klaim penjual.",
+      "topic": "pelayanan",
+      "sentiment": "negative",
+      "author": "user_1015",
+      "date": "2026-11-16"
+    },
+    {
+      "id": 17,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Packing asal-asalan, dus penyok saat sampai.",
+      "topic": "kualitas",
+      "sentiment": "negative",
+      "author": "user_1016",
+      "date": "2026-11-17"
+    },
+    {
+      "id": 18,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Harga mahal untuk kualitas seperti ini.",
+      "topic": "pengiriman",
+      "sentiment": "negative",
+      "author": "user_1017",
+      "date": "2026-11-18"
+    },
+    {
+      "id": 19,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 3,
+      "text": "Cukup oke untuk pemakaian sehari-hari.",
+      "topic": "harga",
+      "sentiment": "neutral",
+      "author": "user_1018",
+      "date": "2026-11-19"
+    },
+    {
+      "id": 20,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 3,
+      "text": "Tidak buruk, tidak bagus. Netral saja.",
+      "topic": "baterai",
+      "sentiment": "neutral",
+      "author": "user_1019",
+      "date": "2026-11-20"
+    },
+    {
+      "id": 21,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Sangat bagus, kualitas melebihi harga. Pengiriman cepat dan packing rapi.",
+      "topic": "packing",
+      "sentiment": "positive",
+      "author": "user_1020",
+      "date": "2026-11-21"
+    },
+    {
+      "id": 22,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Produk awet, sudah dipakai sebulan tanpa masalah. Recommended!",
+      "topic": "desain",
+      "sentiment": "positive",
+      "author": "user_1021",
+      "date": "2026-11-22"
+    },
+    {
+      "id": 23,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Bahan premium, desain elegan, sangat puas dengan pembelian ini.",
+      "topic": "fitur",
+      "sentiment": "positive",
+      "author": "user_1022",
+      "date": "2026-11-23"
+    },
+    {
+      "id": 24,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Harga terjangkau dan kualitas bagus, akan beli lagi.",
+      "topic": "pelayanan",
+      "sentiment": "positive",
+      "author": "user_1023",
+      "date": "2026-11-24"
+    },
+    {
+      "id": 25,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Fitur lengkap, mudah digunakan, baterai tahan lama.",
+      "topic": "kualitas",
+      "sentiment": "positive",
+      "author": "user_1024",
+      "date": "2026-11-25"
+    },
+    {
+      "id": 26,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Baterai cepat habis, tidak sesuai klaim penjual.",
+      "topic": "pengiriman",
+      "sentiment": "negative",
+      "author": "user_1025",
+      "date": "2026-11-26"
+    },
+    {
+      "id": 27,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Packing asal-asalan, dus penyok saat sampai.",
+      "topic": "harga",
+      "sentiment": "negative",
+      "author": "user_1026",
+      "date": "2026-11-27"
+    },
+    {
+      "id": 28,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Harga mahal untuk kualitas seperti ini.",
+      "topic": "baterai",
+      "sentiment": "negative",
+      "author": "user_1027",
+      "date": "2026-11-28"
+    },
+    {
+      "id": 29,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 3,
+      "text": "Cukup oke untuk pemakaian sehari-hari.",
+      "topic": "packing",
+      "sentiment": "neutral",
+      "author": "user_1028",
+      "date": "2026-11-01"
+    },
+    {
+      "id": 30,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 3,
+      "text": "Tidak buruk, tidak bagus. Netral saja.",
+      "topic": "desain",
+      "sentiment": "neutral",
+      "author": "user_1029",
+      "date": "2026-11-02"
+    },
+    {
+      "id": 31,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Sangat bagus, kualitas melebihi harga. Pengiriman cepat dan packing rapi.",
+      "topic": "fitur",
+      "sentiment": "positive",
+      "author": "user_1030",
+      "date": "2026-11-03"
+    },
+    {
+      "id": 32,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Produk awet, sudah dipakai sebulan tanpa masalah. Recommended!",
+      "topic": "pelayanan",
+      "sentiment": "positive",
+      "author": "user_1031",
+      "date": "2026-11-04"
+    },
+    {
+      "id": 33,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Bahan premium, desain elegan, sangat puas dengan pembelian ini.",
+      "topic": "kualitas",
+      "sentiment": "positive",
+      "author": "user_1032",
+      "date": "2026-11-05"
+    },
+    {
+      "id": 34,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Harga terjangkau dan kualitas bagus, akan beli lagi.",
+      "topic": "pengiriman",
+      "sentiment": "positive",
+      "author": "user_1033",
+      "date": "2026-11-06"
+    },
+    {
+      "id": 35,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Fitur lengkap, mudah digunakan, baterai tahan lama.",
+      "topic": "harga",
+      "sentiment": "positive",
+      "author": "user_1034",
+      "date": "2026-11-07"
+    },
+    {
+      "id": 36,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Baterai cepat habis, tidak sesuai klaim penjual.",
+      "topic": "baterai",
+      "sentiment": "negative",
+      "author": "user_1035",
+      "date": "2026-11-08"
+    },
+    {
+      "id": 37,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Packing asal-asalan, dus penyok saat sampai.",
+      "topic": "packing",
+      "sentiment": "negative",
+      "author": "user_1036",
+      "date": "2026-11-09"
+    },
+    {
+      "id": 38,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Harga mahal untuk kualitas seperti ini.",
+      "topic": "desain",
+      "sentiment": "negative",
+      "author": "user_1037",
+      "date": "2026-11-10"
+    },
+    {
+      "id": 39,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 3,
+      "text": "Cukup oke untuk pemakaian sehari-hari.",
+      "topic": "fitur",
+      "sentiment": "neutral",
+      "author": "user_1038",
+      "date": "2026-11-11"
+    },
+    {
+      "id": 40,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 3,
+      "text": "Tidak buruk, tidak bagus. Netral saja.",
+      "topic": "pelayanan",
+      "sentiment": "neutral",
+      "author": "user_1039",
+      "date": "2026-11-12"
+    },
+    {
+      "id": 41,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Sangat bagus, kualitas melebihi harga. Pengiriman cepat dan packing rapi.",
+      "topic": "kualitas",
+      "sentiment": "positive",
+      "author": "user_1040",
+      "date": "2026-11-13"
+    },
+    {
+      "id": 42,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Produk awet, sudah dipakai sebulan tanpa masalah. Recommended!",
+      "topic": "pengiriman",
+      "sentiment": "positive",
+      "author": "user_1041",
+      "date": "2026-11-14"
+    },
+    {
+      "id": 43,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Bahan premium, desain elegan, sangat puas dengan pembelian ini.",
+      "topic": "harga",
+      "sentiment": "positive",
+      "author": "user_1042",
+      "date": "2026-11-15"
+    },
+    {
+      "id": 44,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Harga terjangkau dan kualitas bagus, akan beli lagi.",
+      "topic": "baterai",
+      "sentiment": "positive",
+      "author": "user_1043",
+      "date": "2026-11-16"
+    },
+    {
+      "id": 45,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 5,
+      "text": "Fitur lengkap, mudah digunakan, baterai tahan lama.",
+      "topic": "packing",
+      "sentiment": "positive",
+      "author": "user_1044",
+      "date": "2026-11-17"
+    },
+    {
+      "id": 46,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Baterai cepat habis, tidak sesuai klaim penjual.",
+      "topic": "desain",
+      "sentiment": "negative",
+      "author": "user_1045",
+      "date": "2026-11-18"
+    },
+    {
+      "id": 47,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Packing asal-asalan, dus penyok saat sampai.",
+      "topic": "fitur",
+      "sentiment": "negative",
+      "author": "user_1046",
+      "date": "2026-11-19"
+    },
+    {
+      "id": 48,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 2,
+      "text": "Harga mahal untuk kualitas seperti ini.",
+      "topic": "pelayanan",
+      "sentiment": "negative",
+      "author": "user_1047",
+      "date": "2026-11-20"
+    },
+    {
+      "id": 49,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 3,
+      "text": "Cukup oke untuk pemakaian sehari-hari.",
+      "topic": "kualitas",
+      "sentiment": "neutral",
+      "author": "user_1048",
+      "date": "2026-11-21"
+    },
+    {
+      "id": 50,
+      "product": "Kopi Gayo Arabika 250g",
+      "rating": 3,
+      "text": "Tidak buruk, tidak bagus. Netral saja.",
+      "topic": "pengiriman",
+      "sentiment": "neutral",
+      "author": "user_1049",
+      "date": "2026-11-22"
+    }
+  ]
+}

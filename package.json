@@ -1,0 +1,30 @@
+{
+  "name": "agentpay-market",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An autonomous marketplace where AI agents discover, negotiate, and pay each other for services.",
+  "workspaces": [
+    "apps/*"
+  ],
+  "overrides": {
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/server & npm run dev --workspace=apps/web",
+    "dev:server": "npm run dev --workspace=apps/server",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "build": "npm run build --workspace=apps/web",
+    "start": "npm run start --workspace=apps/server & npm run start --workspace=apps/web",
+    "start:server": "npm run start --workspace=apps/server",
+    "demo": "npx tsx scripts/demo.ts",
+    "demo:mock": "MOCK_MODE=true npx tsx scripts/demo.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  }
+}
