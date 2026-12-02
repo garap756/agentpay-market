@@ -1,6 +1,6 @@
-// x402/client.ts — sisi client pola x402.
-// POST -> bila 402, bayar via Hedera SDK (guard sudah dicek di blockchain/payment.ts),
-// lalu retry SATU kali dengan header X-Payment berisi tx ID.
+// x402/client.ts — the client side of the x402 pattern.
+// POST -> on 402, pay via the Hedera SDK (the guard is already checked in blockchain/payment.ts),
+// then retry ONCE with an X-Payment header containing the tx ID.
 import { HederaClient } from "../blockchain/hedera-client";
 import { payForService, PaymentReceipt } from "../blockchain/payment";
 import { GuardLimits } from "../apps/server/src/guards";

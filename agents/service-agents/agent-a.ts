@@ -1,6 +1,6 @@
 // agents/service-agents/agent-a.ts — Service Agent A: Research / Analysis.
-// DETERMINISTIK lokal, tanpa kunci LLM: sentimen berbasis kata kunci, topik terbanyak,
-// ringkasan extractive (kalimat paling representatif per sentimen).
+// Local DETERMINISTIC, no LLM key: keyword-based sentiment, most common topics,
+// extractive summary (most representative sentence per sentiment).
 import * as fs from "fs";
 import * as path from "path";
 
@@ -34,8 +34,8 @@ export function analyzeReviews(reviews: Review[]): AnalysisResult {
   const pos: string[] = [];
   const neg: string[] = [];
   for (const r of reviews) {
-    // Pakai label sentimen yang tersimpan bila ada; keyword scoring hanya fallback
-    // (kata seperti "cepat"/"sesuai" muncul juga di kalimat negatif).
+    // Use the stored sentiment label when present; keyword scoring is only a fallback
+    // (words like "cepat"/"sesuai" also appear in negative sentences).
     let sentiment: "positive" | "negative" | "neutral";
     if (r.sentiment === "positive" || r.sentiment === "negative" || r.sentiment === "neutral") {
       sentiment = r.sentiment;
@@ -57,7 +57,7 @@ export function analyzeReviews(reviews: Review[]): AnalysisResult {
   const topPos = uniq(pos).slice(0, 3);
   const topNeg = uniq(neg).slice(0, 3);
   return {
-    product: reviews[0]?.product ?? "produk",
+    product: reviews[0]?.product ?? "product",
     totalReviews: reviews.length,
     sentimentCounts: counts,
     sentimentPct: { positive: Math.round((counts.positive / n) * 100), negative: Math.round((counts.negative / n) * 100), neutral: Math.round((counts.neutral / n) * 100) },

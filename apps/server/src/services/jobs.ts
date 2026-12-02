@@ -1,4 +1,4 @@
-// apps/server/src/services/jobs.ts — job store + event bus untuk Live Payment Monitor (SSE).
+// apps/server/src/services/jobs.ts — job store + event bus for the Live Payment Monitor (SSE).
 import type { JobEvent } from "../../../../agents/buyer-agent/index";
 
 export interface Job {

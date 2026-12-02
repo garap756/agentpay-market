@@ -1,12 +1,12 @@
-// scripts/create-topic.ts — Buat HCS topic audit trail (sekali, testnet).
-// Jalankan: npx tsx scripts/create-topic.ts  (dari root repo, .env terisi)
-// Mencetak Topic ID — isi ke HCS_TOPIC_ID di .env.
+// scripts/create-topic.ts — Create the HCS audit-trail topic (once, testnet).
+// Run: npx tsx scripts/create-topic.ts  (from the repo root, with .env filled in)
+// Prints the Topic ID — put it in HCS_TOPIC_ID in .env.
 import { config } from "../apps/server/src/config";
 import { Client, AccountId, PrivateKey, TopicCreateTransaction } from "@hashgraph/sdk";
 
 async function main() {
   if (config.mockMode) {
-    console.error("Mode MOCK — isi BUYER_ACCOUNT_ID + BUYER_PRIVATE_KEY di .env dulu.");
+    console.error("MOCK mode — fill in BUYER_ACCOUNT_ID + BUYER_PRIVATE_KEY in .env first.");
     process.exit(1);
   }
   const client = Client.forTestnet();
@@ -23,6 +23,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("Gagal buat HCS topic:", err?.message ?? err);
+  console.error("Failed to create HCS topic:", err?.message ?? err);
   process.exit(1);
 });

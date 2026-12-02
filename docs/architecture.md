@@ -2,51 +2,51 @@
 
 > "An autonomous marketplace where AI agents discover, negotiate, and pay each other for services."
 
-## Komponen
+## Components
 
 ```
 apps/web/            Next.js 15 + TypeScript + Tailwind CSS 4 (App Router)
                      / (dashboard + Live Payment Monitor), /marketplace, /activity
 apps/server/         Express 5 + TypeScript (tsx). REST + SSE.
 agents/
-  buyer-agent/       Orkestrasi end-to-end (runBuyerJob)
-  discovery-agent/   Pencocokan task -> Service Agent (keyword service)
-  negotiation-agent/ 1 ronde counter-offer (tawar 25% di bawah quote, floor seller)
-  service-agents/    A = review-analysis, B = summary-id (deterministik lokal)
+  buyer-agent/       End-to-end orchestration (runBuyerJob)
+  discovery-agent/   Task -> Service Agent matching (keyword service)
+  negotiation-agent/ 1 round of counter-offers (offer 25% below quote, seller floor)
+  service-agents/    A = review-analysis, B = summary-id (local deterministic)
 blockchain/
-  hedera-client.ts   Hedera JS SDK: transfer HBAR/USDC, verifikasi Mirror Node, HCS
+  hedera-client.ts   Hedera JS SDK: HBAR/USDC transfers, Mirror Node verification, HCS
   payment.ts         payForService: guard -> transfer -> receipt
-  audit.ts           recordServiceCompleted: event SERVICE_COMPLETED -> HCS
-  hedera-agent-kit.ts SLOT (tidak dipasang — lihat DEVIATIONS.md)
+  audit.ts           recordServiceCompleted: SERVICE_COMPLETED event -> HCS
+  hedera-agent-kit.ts SLOT (not installed — see DEVIATIONS.md)
 x402/
-  server.ts          Middleware 402 + verifikasi bukti bayar (Mirror Node)
-  client.ts          fetchWithX402Payment: POST -> 402 -> bayar -> retry + X-Payment
-data/reviews.json    50 review contoh produk "Kopi Gayo Arabika 250g"
-scripts/demo.ts      Demo end-to-end (mock / live)
+  server.ts          402 middleware + payment-proof verification (Mirror Node)
+  client.ts          fetchWithX402Payment: POST -> 402 -> pay -> retry + X-Payment
+data/reviews.json    50 example reviews for the product "Kopi Gayo Arabika 250g"
+scripts/demo.ts      End-to-end demo (mock / live)
 ```
 
-## Alur (satu job)
+## Flow (one job)
 
 ```
-Buyer -> Discovery (2 kandidat + quote)
-      -> Negotiation (1 ronde, total <= budget $0.03)
-      -> Payment (x402: guard deterministik -> transfer Hedera Testnet HBAR/USDC)
-      -> Verification (Mirror Node testnet, SEBELUM eksekusi)
-      -> Service Agent (A analisis -> B ringkasan ID; HANYA setelah bayar terverifikasi)
+Buyer -> Discovery (2 candidates + quotes)
+      -> Negotiation (1 round, total <= budget $0.03)
+      -> Payment (x402: deterministic guard -> Hedera Testnet HBAR/USDC transfer)
+      -> Verification (Mirror Node testnet, BEFORE execution)
+      -> Service Agent (A analysis -> B Indonesian summary; ONLY after verified payment)
       -> Audit Agent (SERVICE_COMPLETED -> HCS topic)
 ```
 
-## Keputusan desain
+## Design decisions
 
-- **Monorepo npm workspaces** (`apps/*`), satu `npm install` di root.
-- **Service agent deterministik lokal dulu**: sentimen keyword + extractive summary.
-  Vercel AI SDK (`ai`) dipasang sebagai slot; Hedera Agent Kit TIDAK dipasang
-  (lihat `docs/DEVIATIONS.md`).
-- **Mode MOCK**: tanpa kredensial di `.env`, semua operasi Hedera mengembalikan
-  tx ID `mock-*` + sequence HCS mock. Tidak ada network call ke Hedera.
-- **Mode LIVE**: isi `.env` (akun ECDSA testnet buyer/seller, HCS topic).
-  Pembayaran USDC butuh token association (USDC testnet `0.0.429274`) di
-  kedua akun; HBAR menutup fee.
-- **Private key hanya di env server**, tidak pernah masuk log, HCS, atau repo.
-- **Spending guard deterministik** (`apps/server/src/guards.ts`): max/tx,
-  max/sesi, allowlist penerima, validasi jumlah — sebelum signing.
+- **npm workspaces monorepo** (`apps/*`), one `npm install` at the root.
+- **Local deterministic service agents first**: keyword sentiment + extractive summary.
+  Vercel AI SDK (`ai`) installed as a slot; Hedera Agent Kit NOT installed
+  (see `docs/DEVIATIONS.md`).
+- **MOCK mode**: without credentials in `.env`, all Hedera operations return
+  `mock-*` tx IDs + mock HCS sequences. No network calls to Hedera.
+- **LIVE mode**: fill in `.env` (buyer/seller testnet ECDSA accounts, HCS topic).
+  USDC payments need token association (USDC testnet `0.0.429274`) on
+  both accounts; HBAR covers fees.
+- **Private keys only in server env**, never in logs, HCS, or the repo.
+- **Deterministic spending guard** (`apps/server/src/guards.ts`): max/tx,
+  max/session, recipient allowlist, amount validation — before signing.

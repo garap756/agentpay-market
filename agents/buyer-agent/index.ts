@@ -1,6 +1,6 @@
-// agents/buyer-agent/index.ts — Buyer Agent: orkestrasi end-to-end.
+// agents/buyer-agent/index.ts — Buyer Agent: end-to-end orchestration.
 // Buyer -> Discovery -> Negotiation -> Payment (x402/Hedera) -> Verification
-// -> Service Execution (HANYA setelah bayar terverifikasi) -> Audit (HCS).
+// -> Service Execution (ONLY after verified payment) -> Audit (HCS).
 import { HederaClient, hashscanTxUrl } from "../../blockchain/hedera-client";
 import { payForService, PaymentReceipt } from "../../blockchain/payment";
 import { recordServiceCompleted } from "../../blockchain/audit";
@@ -53,21 +53,21 @@ export async function runBuyerJob(task: string, budgetUsd: number, ctx: BuyerCon
 
   // 1-2. Discovery + quote
   const candidates = discover(task);
-  log("discovery", `Discovery menemukan ${candidates.length} Service Agent.`, { candidates: candidates.map((c) => ({ seller: c.seller.name, service: c.seller.service })) });
+  log("discovery", `Discovery found ${candidates.length} Service Agents.`, { candidates: candidates.map((c) => ({ seller: c.seller.name, service: c.seller.service })) });
   await sleep(150);
-  log("quote", `Quote diterima: ${candidates.map((c) => `${c.seller.name} $${c.quoteUsd.toFixed(4)}`).join(", ")}.`, { quotes: candidates.map((c) => ({ seller: c.seller.id, quoteUsd: c.quoteUsd })) });
+  log("quote", `Quotes received: ${candidates.map((c) => `${c.seller.name} $${c.quoteUsd.toFixed(4)}`).join(", ")}.`, { quotes: candidates.map((c) => ({ seller: c.seller.id, quoteUsd: c.quoteUsd })) });
   await sleep(150);
 
   // 3. Negotiation
   const deal = negotiate(candidates, budgetUsd);
-  log("negotiation", `Negosiasi 1 ronde: total $${deal.totalUsd.toFixed(4)} (budget $${budgetUsd.toFixed(2)}).`, { terms: deal.terms, totalUsd: deal.totalUsd });
+  log("negotiation", `Negotiation, 1 round: total $${deal.totalUsd.toFixed(4)} (budget $${budgetUsd.toFixed(2)}).`, { terms: deal.terms, totalUsd: deal.totalUsd });
   if (!deal.withinBudget) {
-    log("failed", `Total negosiasi $${deal.totalUsd.toFixed(4)} melebihi budget $${budgetUsd.toFixed(2)}. Job dibatalkan sebelum pembayaran.`);
+    log("failed", `Negotiated total $${deal.totalUsd.toFixed(4)} exceeds budget $${budgetUsd.toFixed(2)}. Job cancelled before payment.`);
     throw new Error("NEGOTIATION_OVER_BUDGET");
   }
   await sleep(150);
 
-  // 4. Payment — satu pembayaran per seller, guard dicek sebelum tiap signing.
+  // 4. Payment — one payment per seller; the guard is checked before each signing.
   const receipts: PaymentReceipt[] = [];
   let sessionSpent = 0;
   for (const term of deal.terms) {
@@ -79,32 +79,32 @@ export async function runBuyerJob(task: string, budgetUsd: number, ctx: BuyerCon
     );
     sessionSpent = Math.round((sessionSpent + term.agreedUsd) * 10000) / 10000;
     receipts.push(receipt);
-    log("payment", `Dibayar ${term.sellerName}: $${term.agreedUsd.toFixed(4)} (${receipt.amountToken} ${receipt.token}) — tx ${receipt.txId}.`, {
+    log("payment", `Paid ${term.sellerName}: $${term.agreedUsd.toFixed(4)} (${receipt.amountToken} ${receipt.token}) — tx ${receipt.txId}.`, {
       seller: term.sellerId, txId: receipt.txId, hashscanUrl: receipt.hashscanUrl, amountUsd: term.agreedUsd, mock: receipt.mock,
     });
     await sleep(150);
   }
 
-  // 5. Verification — Mirror Node (atau mock) SEBELUM eksekusi layanan.
+  // 5. Verification — Mirror Node (or mock) BEFORE service execution.
   for (const r of receipts) {
     const v = await hedera.verifyPayment(r.txId, r.recipientAccountId, r.amountToken, r.token);
-    log("verification", `Verifikasi ${r.txId}: ${v.valid ? "VALID" : "TIDAK VALID"} — ${v.reason}`, { txId: r.txId, valid: v.valid });
+    log("verification", `Verification ${r.txId}: ${v.valid ? "VALID" : "INVALID"} — ${v.reason}`, { txId: r.txId, valid: v.valid });
     if (!v.valid) {
-      log("failed", `Pembayaran ${r.txId} tidak terverifikasi. Layanan TIDAK dijalankan.`);
+      log("failed", `Payment ${r.txId} not verified. Service NOT executed.`);
       throw new Error("PAYMENT_VERIFICATION_FAILED");
     }
   }
   await sleep(150);
 
-  // 6. Execution — Service Agent baru jalan SETELAH pembayaran terverifikasi.
-  log("execution", "Pembayaran terverifikasi. Service Agent A (analisis) mulai bekerja.");
+  // 6. Execution — Service Agents only run AFTER payment is verified.
+  log("execution", "Payment verified. Service Agent A (analysis) starting work.");
   const analysis = runAgentA();
-  log("execution", `Agent A selesai: ${analysis.totalReviews} review, ${analysis.sentimentPct.positive}% positif, rating ${analysis.avgRating}/5.`, { analysis });
+  log("execution", `Agent A finished: ${analysis.totalReviews} reviews, ${analysis.sentimentPct.positive}% positive, rating ${analysis.avgRating}/5.`, { analysis });
   const { summaryId } = runAgentB(analysis);
-  log("execution", "Service Agent B (ringkasan Bahasa Indonesia) selesai.");
+  log("execution", "Service Agent B (Bahasa Indonesia summary) finished.");
   await sleep(150);
 
-  // 7. Proof — Audit Agent catat ke HCS.
+  // 7. Proof — Audit Agent records to HCS.
   const auditEvents = [];
   for (const r of receipts) {
     const service = deal.terms.find((t) => t.accountId === r.recipientAccountId)?.service ?? "service";
@@ -119,10 +119,10 @@ export async function runBuyerJob(task: string, budgetUsd: number, ctx: BuyerCon
       result: { analysis, summaryId },
     });
     auditEvents.push({ service, sequence: hcs.sequence, mock: hcs.mock, topicId: hcs.topicId, paymentTxId: r.txId });
-    log("proof", `HCS audit tercatat (${service}): sequence ${hcs.sequence}${hcs.mock ? " (mock)" : ""}.`, { event });
+    log("proof", `HCS audit recorded (${service}): sequence ${hcs.sequence}${hcs.mock ? " (mock)" : ""}.`, { event });
   }
 
-  log("completed", `Selesai. Total dibayar $${sessionSpent.toFixed(4)} dari budget $${budgetUsd.toFixed(2)}.`, {
+  log("completed", `Done. Total paid $${sessionSpent.toFixed(4)} of budget $${budgetUsd.toFixed(2)}.`, {
     totalPaidUsd: sessionSpent,
     hashscanUrls: receipts.map((r) => r.hashscanUrl),
   });

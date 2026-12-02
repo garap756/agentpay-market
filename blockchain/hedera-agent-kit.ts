@@ -1,14 +1,14 @@
-// blockchain/hedera-agent-kit.ts — SLOT integrasi Hedera Agent Kit (rencana).
-// STATUS (2 Des 2026): TIDAK dipasang sebagai dependensi wajib.
-// Alasan: paket `hedera-agent-kit` menarik rantai LangChain yang berat dan memperlambat
-// install/build vertical slice; tidak dibutuhkan karena alur pembayaran + HCS sudah
-// diimplementasikan langsung di atas Hedera JS SDK (blockchain/hedera-client.ts).
-// Slot ini siap: bila paket dipasang nanti (`npm i hedera-agent-kit` di apps/server),
-// fungsi di bawah otomatis memakai LangChain agent-nya; bila tidak ada, kembalikan
-// null dan pemanggil memakai jalur SDK langsung. Lihat docs/DEVIATIONS.md.
+// blockchain/hedera-agent-kit.ts — Integration SLOT for Hedera Agent Kit (planned).
+// STATUS (Dec 2, 2026): NOT installed as a required dependency.
+// Reason: the `hedera-agent-kit` package pulls in a heavy LangChain chain and slows down
+// the vertical slice install/build; not needed because the payment + HCS flow is already
+// implemented directly on top of the Hedera JS SDK (blockchain/hedera-client.ts).
+// This slot is ready: if the package is installed later (`npm i hedera-agent-kit` in apps/server),
+// the functions below automatically use its LangChain agent; if absent, return
+// null and the caller uses the direct SDK path. See docs/DEVIATIONS.md.
 export async function loadHederaAgentKit(): Promise<any | null> {
   try {
-    // Dynamic import: modul opsional, tidak boleh memblokir start server.
+    // Dynamic import: optional module, must not block server startup.
     const mod = await import("hedera-agent-kit").catch(() => null);
     return mod ?? null;
   } catch {

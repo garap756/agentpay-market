@@ -1,6 +1,6 @@
-// apps/server/src/routes/services.ts — marketplace + eksekusi layanan berbayar via x402.
-// POST /api/services/:sellerId/execute tanpa X-Payment -> 402.
-// Dengan X-Payment (txId) -> verifikasi Mirror Node -> baru jalankan service agent.
+// apps/server/src/routes/services.ts — marketplace + paid service execution via x402.
+// POST /api/services/:sellerId/execute without X-Payment -> 402.
+// With X-Payment (txId) -> Mirror Node verification -> then run the service agent.
 import { Router, Request, Response } from "express";
 import { config } from "../config";
 import { HederaClient } from "../../../../blockchain/hedera-client";
@@ -38,7 +38,7 @@ router.post(
   "/services/:sellerId/execute",
   (req: Request, res: Response, next: any) => {
     const seller = getSeller(req.params.sellerId);
-    if (!seller) return res.status(404).json({ error: `Seller ${req.params.sellerId} tidak ditemukan` });
+    if (!seller) return res.status(404).json({ error: `Seller ${req.params.sellerId} not found` });
     const hedera = makeHedera();
     const details: PaymentDetails = {
       recipient: seller.accountId,
@@ -55,7 +55,7 @@ router.post(
   (req: Request, res: Response) => {
     const seller = getSeller(req.params.sellerId)!;
     const proof = (req as any).paymentProof;
-    // Service agent HANYA jalan setelah pembayaran terverifikasi (dijamin middleware di atas).
+    // The service agent ONLY runs after payment is verified (guaranteed by the middleware above).
     if (seller.service === "review-analysis") {
       const analysis = runAgentA();
       return res.json({ ok: true, seller: seller.name, service: seller.service, paymentTxId: proof.txId, result: analysis });

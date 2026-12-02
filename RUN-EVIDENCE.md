@@ -1,146 +1,146 @@
 # RUN EVIDENCE — AgentPay Market (E2E live attempt)
 
-Tanggal: 2 Des 2026, ~09:08–09:20 WIB
-Repo: `~/workspace/agentpay-market`, commit dasar `7bd151b` (working tree bersih saat mulai)
-Mode hasil: **MOCK terverifikasi penuh. LIVE GAGAL di langkah pendanaan (funding) — tidak ada satu pun transaksi live.**
+Date: 2 Dec 2026, ~09:08–09:20 WIB
+Repo: `~/workspace/agentpay-market`, base commit `7bd151b` (working tree clean at start)
+Resulting mode: **MOCK fully verified. LIVE FAILED at the funding step — not a single live transaction.**
 
-## 1. Verifikasi independen scaffold (MOCK) — BERHASIL
+## 1. Independent scaffold verification (MOCK) — SUCCESS
 
-### `npm run demo` (mock, tanpa kredensial) — exit 0
-- Mode: MOCK (alasan: kredensial buyer tidak terisi)
-- Task: analisis 50 review, ringkas Bahasa Indonesia, budget $0.03
-- 8 langkah jalan semua: Discovery (2 Service Agent) → Quote (A $0.0200, B $0.0150)
-  → Negosiasi 1 ronde (total $0.0263) → Payment (mock-hbar-252b1fd48c6a $0.0150,
+### `npm run demo` (mock, no credentials) — exit 0
+- Mode: MOCK (reason: buyer credentials not filled in)
+- Task: analyze 50 reviews, summarize in Bahasa Indonesia, budget $0.03
+- All 8 steps ran: Discovery (2 Service Agents) → Quote (A $0.0200, B $0.0150)
+  → Negotiation 1 round (total $0.0263) → Payment (mock-hbar-252b1fd48c6a $0.0150,
   mock-hbar-2063668f55f4 $0.0113) → Verification VALID (mock) → Execution
-  (50 review, 50% positif, rating 3.7/5) → HCS audit (mock-seq-3, mock-seq-4)
-  → Completed, total dibayar $0.0263 dari budget $0.03.
-- Link HashScan mock TIDAK resolve (sesuai ekspektasi mock).
+  (50 reviews, 50% positive, rating 3.7/5) → HCS audit (mock-seq-3, mock-seq-4)
+  → Completed, total paid $0.0263 out of a $0.03 budget.
+- Mock HashScan links do NOT resolve (as expected for mock).
 
-### Server + x402 mentah — BERHASIL
+### Server + raw x402 — SUCCESS
 - `GET /api/health` → `{"ok":true,"service":"agentpay-server","network":"testnet","mode":"mock","paymentToken":"HBAR","usdcTokenId":"0.0.456858","hcsTopicConfigured":false,"limits":{"maxPerTxUsd":0.03,"maxSessionUsd":0.1}}`
-- `POST /api/services/seller-a/execute` (tanpa header pembayaran) → **HTTP 402**
-  dengan detail pembayaran: 0.2 HBAR ($0.0200) ke 0.0.2001, memo `AgentPay review-analysis`.
+- `POST /api/services/seller-a/execute` (without payment header) → **HTTP 402**
+  with payment details: 0.2 HBAR ($0.0200) to 0.0.2001, memo `AgentPay review-analysis`.
 
-### Temuan verifikasi: USDC_TOKEN_ID di `.env.example` SALAH
-- `.env.example` + `README.md` menulis USDC testnet `0.0.456858`.
-- Mirror Node testnet: `GET /api/v1/tokens/0.0.456858` → `{"_status":{"messages":[{"message":"Not found"}]}}`.
-- Token USDC testnet yang benar: **`0.0.429274`** — `GET /api/v1/tokens/0.0.429274` →
-  symbol `USDC`, nama `USD Coin`, decimals 6, total_supply 10000000005000000.
-- Diperbaiki di commit ini: `.env.example` + `README.md` + `docs/architecture.md` +
-  `docs/payment-flow.md` + default di `apps/server/src/config.ts` +
+### Verification finding: USDC_TOKEN_ID in `.env.example` WRONG
+- `.env.example` + `README.md` wrote USDC testnet `0.0.456858`.
+- Testnet Mirror Node: `GET /api/v1/tokens/0.0.456858` → `{"_status":{"messages":[{"message":"Not found"}]}}`.
+- The correct USDC testnet token: **`0.0.429274`** — `GET /api/v1/tokens/0.0.429274` →
+  symbol `USDC`, name `USD Coin`, decimals 6, total_supply 10000000005000000.
+- Fixed in this commit: `.env.example` + `README.md` + `docs/architecture.md` +
+  `docs/payment-flow.md` + default in `apps/server/src/config.ts` +
   `blockchain/hedera-client.ts` (0.0.456858 → 0.0.429274).
-  Jalur USDC live tetap belum teruji (butuh akun + asosiasi token).
+  The live USDC path remains untested (needs accounts + token association).
 
-### Catatan scaffold lain (terkonfirmasi)
-- SDK terpasang `@hashgraph/sdk` 2.69.0 (nama lama; kini `@hiero-ledger/sdk` — masih jalan,
-  bukan blocker).
-- Mirror Node testnet reachable: `https://testnet.mirrornode.hedera.com` merespons.
+### Other scaffold notes (confirmed)
+- SDK installed `@hashgraph/sdk` 2.69.0 (old name; now `@hiero-ledger/sdk` — still works,
+  not a blocker).
+- Testnet Mirror Node reachable: `https://testnet.mirrornode.hedera.com` responds.
 
-## 2. Pendanaan testnet (programmatik) — GAGAL, berhenti di sini
+## 2. Testnet funding (programmatic) — FAILED, stopped here
 
-Tiga keypair ECDSA lokal berhasil di-generate via `@hashgraph/sdk`
-(`PrivateKey.generateECDSA()`) untuk buyer, seller A, seller B. EVM address
-buyer `0xcca3ac9c18e64a44a2d97407d31610b828a9ce9f` (dan dua seller).
-Private key TIDAK disimpan di mana pun (tidak ada kredensial di repo maupun di
-file credentials — tidak ada dana yang didapat, jadi tidak ada yang perlu disimpan;
-keypair harus di-generate ulang saat pendanaan berhasil).
+Three local ECDSA keypairs were successfully generated via `@hashgraph/sdk`
+(`PrivateKey.generateECDSA()`) for buyer, seller A, seller B. Buyer EVM address
+`0xcca3ac9c18e64a44a2d97407d31610b828a9ce9f` (and two sellers).
+Private keys were NOT stored anywhere (no credentials in the repo or in
+any credentials file — no funds were obtained, so there was nothing to store;
+keypairs must be regenerated when funding succeeds).
 
-### Jalur yang dicoba
-1. **Faucet API Portal** — `POST https://portal.hedera.com/api/disbursement/cli`
-   (dokumen resmi: docs.hedera.com/learn/getting-started/faucet-api, update 11 Nov 2026).
-   - Syarat dokumen: akun Hedera Portal + Personal Access Token (PAT) sebagai
-     `Authorization: Bearer`. PAT hanya bisa dibuat dari UI Portal (butuh signup/login browser).
-   - Hasil curl tanpa auth: halaman Cloudflare **"Just a moment..."** (bot challenge),
-     bukan JSON 401/403. Endpoint terhalang Cloudflare untuk curl dari VM.
-   - Tidak ada PAT yang tersedia; signup atas nama Garap DILARANG oleh tugas ini.
-2. **Web faucet anonim** — `https://portal.hedera.com/faucet` (100 HBAR, tanpa login).
-   - Hasil curl: **HTTP 403**, body halaman Cloudflare challenge (2255 byte).
-     Form butuh browser + kemungkinan captcha/Turnstile. Tidak ada live browser di agen ini.
-3. **Faucet lama** — `https://faucet.hedera.com/` → curl **HTTP 000** (tidak terjangkau).
-4. Tidak ada endpoint faucet anonim lain yang ditemukan via pencarian web
-   (docs resmi hanya mencantumkan Portal + web faucet + HashPack).
+### Paths tried
+1. **Portal Faucet API** — `POST https://portal.hedera.com/api/disbursement/cli`
+   (official docs: docs.hedera.com/learn/getting-started/faucet-api, updated 11 Nov 2026).
+   - Docs requirement: a Hedera Portal account + Personal Access Token (PAT) as
+     `Authorization: Bearer`. A PAT can only be created from the Portal UI (needs browser signup/login).
+   - Curl result without auth: Cloudflare **"Just a moment..."** page (bot challenge),
+     not JSON 401/403. The endpoint is blocked by Cloudflare for curl from the VM.
+   - No PAT available; signing up on Garap's behalf was FORBIDDEN by this task.
+2. **Anonymous web faucet** — `https://portal.hedera.com/faucet` (100 HBAR, no login).
+   - Curl result: **HTTP 403**, body a Cloudflare challenge page (2255 bytes).
+     The form needs a browser + possibly captcha/Turnstile. No live browser in this agent.
+3. **Old faucet** — `https://faucet.hedera.com/` → curl **HTTP 000** (unreachable).
+4. No other anonymous faucet endpoint found via web search
+   (official docs only list Portal + web faucet + HashPack).
 
-### Kesimpulan pendanaan
-Tidak ada jalur programmatik dari VM ini yang bisa memberi HBAR testnet tanpa
-(1) akun Portal + PAT, atau (2) interaksi browser di web faucet.
-**Tidak ada akun testnet, tidak ada saldo, tidak ada HCS topic, tidak ada tx live.
-Tidak ada tx ID yang dibuat atau dikarang.**
+### Funding conclusion
+No programmatic path from this VM can provide testnet HBAR without
+(1) a Portal account + PAT, or (2) browser interaction on the web faucet.
+**No testnet accounts, no balance, no HCS topic, no live tx.
+No tx ID was created or fabricated.**
 
-## 3. Live end-to-end — TIDAK DIJALANKAN
-Blokir oleh §2. Demo live (`npm run demo` mode LIVE), pembuatan HCS topic,
-asosiasi USDC, dan pembayaran HBAR/USDC nyata semuanya menunggu pendanaan.
+## 3. Live end-to-end — NOT RUN
+Blocked by §2. The live demo (`npm run demo` LIVE mode), HCS topic creation,
+USDC association, and real HBAR/USDC payments all await funding.
 
-## 4. Checklist 14 item README — TIDAK ADA PERUBAHAN STATUS
-Item 7, 11, 13 tetap pada status semula (kode + mock selesai; live belum).
-Tidak ada item yang berubah karena run live tidak terjadi. Satu-satunya
-perubahan repo di commit ini: koreksi USDC_TOKEN_ID (lihat §1) + file bukti ini.
+## 4. README 14-item checklist — NO STATUS CHANGES
+Items 7, 11, 13 remain at their original status (code + mock done; live not yet).
+No item changed because no live run happened. The only
+repo changes in this commit: the USDC_TOKEN_ID correction (see §1) + this evidence file.
 
-## 5. Langkah berikutnya (butuh live browser / Garap)
-1. Garap (atau parent via live browser) signup/login di https://portal.hedera.com,
-   buat 3 akun testnet (buyer, seller A, seller B) ATAU pakai web faucet anonim
-   dengan 3 alamat EVM → dapat Account ID 0.0.x + private key DER + saldo HBAR.
-   - Alternatif tanpa signup: web faucet anonim 100 HBAR/akun (cukup untuk demo:
-     total bayar ~0.26 HBAR + fee).
-   - Alternatif programmatik setelahnya: buat PAT di Portal → Faucet API
-     `POST /api/disbursement/cli` bisa dipakai dari VM untuk top-up (100 HBAR/hari).
-2. Isi kredensial HANYA di `~/workspace/agentpay-market-credentials.env` (chmod 600,
-   di luar repo) lalu salin ke `~/workspace/agentpay-market/.env` (gitignored) —
-   verifikasi `git status` bersih dari secret sebelum commit apa pun.
-3. Buat HCS topic via SDK/Portal → isi `HCS_TOPIC_ID`; jalankan `npm run demo`
-   mode LIVE; simpan tx ID + link HashScan di file ini (ganti bagian §3).
-4. (Opsional, USDC) Asosiasi token `0.0.429274` di buyer + seller, isi saldo via
-   https://faucet.circle.com (butuh form web), set `PAYMENT_TOKEN=USDC`.
-5. Jangan lupa: keypair ECDSA yang di-generate di run ini TIDAK tersimpan —
-   pakai keypair baru dari Portal/faucet, bukan yang di sini.
+## 5. Next steps (need live browser / Garap)
+1. Garap (or parent via live browser) signs up/logs in at https://portal.hedera.com,
+   creates 3 testnet accounts (buyer, seller A, seller B) OR uses the anonymous web faucet
+   with 3 EVM addresses → gets Account ID 0.0.x + DER private key + HBAR balance.
+   - Alternative without signup: anonymous web faucet 100 HBAR/account (enough for the demo:
+     total payment ~0.26 HBAR + fees).
+   - Programmatic alternative afterwards: create a PAT in the Portal → Faucet API
+     `POST /api/disbursement/cli` can be used from the VM for top-ups (100 HBAR/day).
+2. Fill in credentials ONLY in `~/workspace/agentpay-market-credentials.env` (chmod 600,
+   outside the repo) then copy to `~/workspace/agentpay-market/.env` (gitignored) —
+   verify `git status` is clean of secrets before any commit.
+3. Create an HCS topic via SDK/Portal → fill in `HCS_TOPIC_ID`; run `npm run demo`
+   in LIVE mode; save tx IDs + HashScan links in this file (replacing §3).
+4. (Optional, USDC) Associate token `0.0.429274` on buyer + seller, fund via
+   https://faucet.circle.com (needs a web form), set `PAYMENT_TOKEN=USDC`.
+5. Don't forget: the ECDSA keypairs generated in this run were NOT saved —
+   use fresh keypairs from the Portal/faucet, not the ones here.
 
-## 6. Demo LIVE — BERHASIL (2 Des 2026 ~12:21 WIB)
+## 6. LIVE Demo — SUCCESS (2 Dec 2026 ~12:21 WIB)
 
-### Akun (semua ECDSA Testnet, @1000 HBAR, terverifikasi via Mirror Node)
-- Garap (buyer asli): 0.0.11623882, EVM 0xf2e5c02d1e6cacb756cad425d893b800ab5c0a3a
+### Accounts (all ECDSA Testnet, @1000 HBAR, verified via Mirror Node)
+- Garap (original buyer): 0.0.11623882, EVM 0xf2e5c02d1e6cacb756cad425d893b800ab5c0a3a
 - Seller A: 0.0.11625969, EVM 0xa1206fba51d16a158cc345b7e6d66e09e87c5801
 - Seller B: 0.0.11626712, EVM 0xf1068deb6af660afd6a3d725e3edb41777cc9ae7
-- HCS topic: 0.0.11696757 ("AgentPay Market audit trail", dibuat via SDK, tx 0.0.11625969@1796188480.794738188)
+- HCS topic: 0.0.11696757 ("AgentPay Market audit trail", created via SDK, tx 0.0.11625969@1796188480.794738188)
 
-### Penyesuaian peran (dicatat eksplisit, bukan diam-diam)
-Private key akun buyer Garap (0.0.11623882) tidak pernah dibagikan ke asisten,
-dan hanya kunci operator yang dipakai signing (transfer + HCS). Jadi peran di
-`.env` digeser: operator/payer = 0.0.11625969, payee seller A = 0.0.11626712,
-payee seller B = 0.0.11623882. Narasi demo tidak berubah (buyer bayar 2 service
-agent); bila Garap mau akunnya jadi payer, tinggal isi BUYER_PRIVATE_KEY-nya.
-Kredensial tersimpan HANYA di `~/workspace/agentpay-market-credentials.env`
-(mode 600, di luar repo) + `.env` repo (gitignored, mode 600).
+### Role adjustment (recorded explicitly, not silently)
+Garap's buyer account private key (0.0.11623882) was never shared with the assistant,
+and only the operator key was used for signing (transfers + HCS). So the roles in
+`.env` were shifted: operator/payer = 0.0.11625969, payee seller A = 0.0.11626712,
+payee seller B = 0.0.11623882. The demo narrative is unchanged (buyer pays 2 service
+agents); if Garap wants his account to be the payer, just fill in BUYER_PRIVATE_KEY.
+Credentials are stored ONLY in `~/workspace/agentpay-market-credentials.env`
+(mode 600, outside the repo) + the repo `.env` (gitignored, mode 600).
 
-### Jalan menuju live: 3 run gagal dulu, semua diperbaiki di kode
-1. Run 1: pembayaran terkirim, verifikasi HTTP 400 — Mirror Node menolak format
-   tx SDK `0.0.X@seconds.nanos`. Perbaikan: konversi ke format dash
-   `0.0.X-seconds-nanos` sebelum fetch.
-2. Run 2: `data.result` undefined — endpoint mengembalikan
-   `{"transactions": [...]}`. Perbaikan: ambil `transactions[0]`.
-3. Run 3: `result = SUCCESS, bukan success` — perbandingan case-sensitive.
-   Perbaikan: bandingkan lowercase.
-4. Run 4: pembayaran ke-2 HTTP 404 — Mirror Node belum mengindeks tx baru.
-   Perbaikan: retry verifikasi sampai 6x @2 detik.
-Tiap run gagal tetap membayar HBAR nyata (~0,263 HBAR/run + fee); total yang
-terpakai dari payer sampai demo berhasil: ~1,54 HBAR (saldo 1000 → 998,46).
+### Road to live: 3 failed runs first, all fixed in code
+1. Run 1: payment sent, verification HTTP 400 — Mirror Node rejected the SDK tx format
+   `0.0.X@seconds.nanos`. Fix: convert to dash format
+   `0.0.X-seconds-nanos` before fetching.
+2. Run 2: `data.result` undefined — the endpoint returns
+   `{"transactions": [...]}`. Fix: take `transactions[0]`.
+3. Run 3: `result = SUCCESS, not success` — case-sensitive comparison.
+   Fix: compare lowercase.
+4. Run 4: 2nd payment HTTP 404 — Mirror Node had not yet indexed the new tx.
+   Fix: retry verification up to 6x @2 seconds.
+Each failed run still paid real HBAR (~0.263 HBAR/run + fees); total spent
+from the payer until the demo succeeded: ~1.54 HBAR (balance 1000 → 998.46).
 
-### Run final — `npm run demo`, mode LIVE (testnet), exit 0
-- Discovery 2 Service Agent → quote A $0.0200 / B $0.0150 → nego total $0.0263
-  (budget $0.03) → guard lolos → eksekusi 50 review → Completed.
-- Pembayaran 1: 0.15 HBAR ke 0.0.11626712 —
-  tx `0.0.11625969@1796188717.378329425` — SUCCESS, terverifikasi Mirror Node.
+### Final run — `npm run demo`, LIVE mode (testnet), exit 0
+- Discovery 2 Service Agents → quotes A $0.0200 / B $0.0150 → negotiated total $0.0263
+  (budget $0.03) → guard passed → executed 50 reviews → Completed.
+- Payment 1: 0.15 HBAR to 0.0.11626712 —
+  tx `0.0.11625969@1796188717.378329425` — SUCCESS, verified via Mirror Node.
   HashScan: https://hashscan.io/testnet/transaction/0.0.11625969@1796188717.378329425
-- Pembayaran 2: 0.113 HBAR ke 0.0.11623882 —
-  tx `0.0.11625969@1796188729.681428912` — SUCCESS, terverifikasi Mirror Node.
+- Payment 2: 0.113 HBAR to 0.0.11623882 —
+  tx `0.0.11625969@1796188729.681428912` — SUCCESS, verified via Mirror Node.
   HashScan: https://hashscan.io/testnet/transaction/0.0.11625969@1796188729.681428912
 - HCS audit topic 0.0.11696757: seq 1 (review-analysis, $0.015) + seq 2
-  (summary-id, $0.0113), format SERVICE_COMPLETED persis rencana.
-- Saldo akhir (Mirror Node): payer 998,46 HBAR; 0.0.11626712 1000,75 HBAR;
-  0.0.11623882 1000,565 HBAR.
-- Semua bukti di atas dicek ulang independen via Mirror Node (bukan dari log
-  demo saja): kedua tx SUCCESS dengan transfer yang cocok, kedua pesan HCS
-  terbaca dari topic, saldo cocok dengan transfer.
+  (summary-id, $0.0113), SERVICE_COMPLETED format exactly per plan.
+- Final balances (Mirror Node): payer 998.46 HBAR; 0.0.11626712 1000.75 HBAR;
+  0.0.11623882 1000.565 HBAR.
+- All evidence above was independently re-checked via Mirror Node (not from demo logs
+  alone): both tx SUCCESS with matching transfers, both HCS messages
+  readable from the topic, balances matching the transfers.
 
-### Sisa menuju submit ETHGlobal
-Checklist 14 item README: 7, 11, 13 kini selesai-live; tersisa item 14
-(Hedera Agent Kit — slot, belum dipasang) + langkah submit: repo public +
-push, README final, video demo 2–4 menit, submit sebelum 7 Des 00.00 WIB.
+### Remaining steps toward ETHGlobal submission
+README 14-item checklist: 7, 11, 13 now live-done; remaining item 14
+(Hedera Agent Kit — slot, not yet installed) + submission steps: public repo +
+push, final README, 2–4 minute demo video, submit before 7 Dec 00.00 WIB.

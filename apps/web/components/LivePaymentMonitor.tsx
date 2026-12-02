@@ -40,16 +40,16 @@ export default function LivePaymentMonitor({ jobId, initialEvents }: { jobId: st
           return;
         }
         setEvents((prev) => {
-          // Hindari duplikat dari replay awal SSE.
+          // Avoid duplicates from the initial SSE replay.
           if (prev.some((p) => p.at === e.at && p.message === e.message)) return prev;
           return [...prev, e];
         });
       } catch {
-        // abaikan baris non-JSON
+        // ignore non-JSON lines
       }
     };
     es.onerror = () => {
-      // SSE menutup sendiri saat job selesai; jangan spam reconnect.
+      // SSE closes itself when the job finishes; don't spam reconnects.
       if (done) es.close();
     };
     return () => es.close();
@@ -61,7 +61,7 @@ export default function LivePaymentMonitor({ jobId, initialEvents }: { jobId: st
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <h2 className="text-lg font-semibold text-slate-900">Live Payment Monitor</h2>
-      <p className="text-sm text-slate-500">Status tiap langkah, live via SSE — dari discovery sampai bukti HCS.</p>
+      <p className="text-sm text-slate-500">Status of each step, live via SSE — from discovery to HCS proof.</p>
 
       <div className="mt-4 flex flex-wrap gap-2">
         {STEP_ORDER.map((s) => (
@@ -81,7 +81,7 @@ export default function LivePaymentMonitor({ jobId, initialEvents }: { jobId: st
       </div>
 
       <ol className="mt-4 max-h-80 space-y-2 overflow-y-auto">
-        {events.length === 0 && <li className="text-sm text-slate-400">Belum ada job. Jalankan job dari dashboard.</li>}
+        {events.length === 0 && <li className="text-sm text-slate-400">No job yet. Run a job from the dashboard.</li>}
         {events.map((e, i) => (
           <li key={i} className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
             <span className="font-semibold text-slate-700">{STEP_LABELS[e.step] ?? e.step}</span>

@@ -1,4 +1,4 @@
-// agents/service-agents/index.ts — registry 2 Service Agent (marketplace).
+// agents/service-agents/index.ts — registry of 2 Service Agents (marketplace).
 import { config } from "../../apps/server/src/config";
 
 export interface SellerAgent {
@@ -6,8 +6,8 @@ export interface SellerAgent {
   name: string;
   service: string;
   description: string;
-  priceUsd: number; // harga awal (asking)
-  floorUsd: number; // harga terendah yang diterima saat negosiasi
+  priceUsd: number; // initial price (asking)
+  floorUsd: number; // lowest price accepted during negotiation
   accountId: string;
   evmAddress: string;
   rating: number;
@@ -19,7 +19,7 @@ export const SELLERS: SellerAgent[] = [
     id: "seller-a",
     name: "ResearchAgent-A",
     service: "review-analysis",
-    description: "Analisis 50 review produk: sentimen, topik terbanyak, ringkasan extractive.",
+    description: "Analyze 50 product reviews: sentiment, most common topics, extractive summary.",
     priceUsd: 0.02,
     floorUsd: 0.012,
     accountId: config.sellerA.accountId,
@@ -31,7 +31,7 @@ export const SELLERS: SellerAgent[] = [
     id: "seller-b",
     name: "SummaryAgent-B",
     service: "summary-id",
-    description: "Ringkasan hasil analisis dalam Bahasa Indonesia yang rapi dan siap dibaca.",
+    description: "A tidy, ready-to-read summary of the analysis results in Bahasa Indonesia.",
     priceUsd: 0.015,
     floorUsd: 0.009,
     accountId: config.sellerB.accountId,

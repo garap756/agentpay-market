@@ -1,8 +1,8 @@
 // agents/service-agents/agent-b.ts — Service Agent B: Translation / Summary (Bahasa Indonesia).
-// DETERMINISTIK lokal, tanpa kunci LLM: menyusun ringkasan Bahasa Indonesia dari hasil
-// analisis Agent A (statistik + kalimat extractive). SLOT: bila Vercel AI SDK + model
-// terpasang nanti, ganti fungsi summarizeIndonesian dengan pemanggilan model —
-// antarmuka (input AnalysisResult -> string) tetap sama. Lihat docs/DEVIATIONS.md.
+// Local DETERMINISTIC, no LLM key: builds a Bahasa Indonesia summary from
+// Agent A's analysis (statistics + extractive sentences). SLOT: if the Vercel AI SDK + a model
+// are installed later, replace summarizeIndonesian with a model call —
+// the interface (AnalysisResult input -> string) stays the same. See docs/DEVIATIONS.md.
 import type { AnalysisResult } from "./agent-a";
 
 export function summarizeIndonesian(a: AnalysisResult): string {

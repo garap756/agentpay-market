@@ -1,5 +1,5 @@
-// agents/discovery-agent/index.ts — Discovery Agent: cari Service Agent yang cocok
-// dengan task (keyword service) dan kembalikan kandidat + quote awal mereka.
+// agents/discovery-agent/index.ts — Discovery Agent: find Service Agents matching
+// the task (service keywords) and return candidates + their initial quotes.
 import { SELLERS, SellerAgent } from "../service-agents/index";
 
 export interface DiscoveryCandidate {
@@ -15,15 +15,15 @@ export function discover(task: string): DiscoveryCandidate[] {
   const picked: DiscoveryCandidate[] = [];
   for (const seller of SELLERS) {
     if (seller.service === "review-analysis" && wantsAnalysis) {
-      picked.push({ seller, quoteUsd: seller.priceUsd, matchReason: "Cocok: layanan analisis review." });
+      picked.push({ seller, quoteUsd: seller.priceUsd, matchReason: "Match: review analysis service." });
     }
     if (seller.service === "summary-id" && (wantsSummary || wantsAnalysis)) {
-      picked.push({ seller, quoteUsd: seller.priceUsd, matchReason: "Cocok: layanan ringkasan Bahasa Indonesia." });
+      picked.push({ seller, quoteUsd: seller.priceUsd, matchReason: "Match: Bahasa Indonesia summary service." });
     }
   }
-  // Fallback: bila tidak ada keyword cocok, kembalikan semua seller.
+  // Fallback: if no keyword matches, return all sellers.
   if (picked.length === 0) {
-    return SELLERS.map((seller) => ({ seller, quoteUsd: seller.priceUsd, matchReason: "Kandidat umum marketplace." }));
+    return SELLERS.map((seller) => ({ seller, quoteUsd: seller.priceUsd, matchReason: "General marketplace candidate." }));
   }
   return picked;
 }

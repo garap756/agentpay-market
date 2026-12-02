@@ -1,6 +1,6 @@
-// blockchain/payment.ts — pembayaran layanan: guard dulu, transfer, kembalikan bukti bayar.
-// Strategi bayar (rencana): mulai USDC Testnet via x402; HBAR dipakai bila PAYMENT_TOKEN=HBAR
-// (HBAR juga menutup fee). Akun ECDSA buyer/seller terpisah; USDC butuh token association.
+// blockchain/payment.ts — service payment: guard first, transfer, return payment proof.
+// Payment strategy (planned): start with USDC Testnet via x402; HBAR is used when PAYMENT_TOKEN=HBAR
+// (HBAR also covers fees). Separate ECDSA buyer/seller accounts; USDC needs token association.
 import { HederaClient, TransferResult } from "./hedera-client";
 import { checkSpendingGuard, usdToHbar, GuardLimits } from "../apps/server/src/guards";
 
@@ -26,12 +26,12 @@ export async function payForService(
   limits: GuardLimits,
   hbarUsdPrice: number,
 ): Promise<PaymentReceipt> {
-  // 1. Spending guard DETERMINISTIK — sebelum signing apa pun.
+  // 1. DETERMINISTIC spending guard — before any signing.
   checkSpendingGuard(
     { amountUsd: req.amountUsd, recipientAccountId: req.recipientAccountId, sessionSpentUsd: req.sessionSpentUsd, token: req.token },
     limits,
   );
-  // 2. Transfer via Hedera SDK (atau mock).
+  // 2. Transfer via the Hedera SDK (or mock).
   const result: TransferResult =
     req.token === "USDC"
       ? await hedera.transferUsdc(req.recipientAccountId, req.amountUsd)

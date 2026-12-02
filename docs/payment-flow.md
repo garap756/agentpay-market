@@ -2,9 +2,9 @@
 
 ## 1. x402 (HTTP 402 Payment Required)
 
-Layanan berbayar: `POST /api/services/:sellerId/execute`.
+Paid service: `POST /api/services/:sellerId/execute`.
 
-**Tanpa bukti bayar** — server menjawab HTTP 402:
+**Without payment proof** — the server answers HTTP 402:
 
 ```json
 {
@@ -24,35 +24,35 @@ Layanan berbayar: `POST /api/services/:sellerId/execute`.
 }
 ```
 
-**Dengan bukti bayar** — client mengirim ulang dengan header `X-Payment: <txId Hedera>`.
-Middleware `x402/server.ts` memverifikasi tx di Mirror Node testnet
-(`GET /api/v1/transactions/{txId}`: result `success` + ada transfer ke penerima)
-SEBELUM `next()` menjalankan service agent. Bukti tidak valid -> 402 lagi.
+**With payment proof** — the client resends with header `X-Payment: <Hedera txId>`.
+The `x402/server.ts` middleware verifies the tx on the testnet Mirror Node
+(`GET /api/v1/transactions/{txId}`: result `success` + a transfer to the recipient)
+BEFORE `next()` runs the service agent. Invalid proof -> 402 again.
 
-Client otomatis: `x402/client.ts` (`fetchWithX402Payment`) melakukan
-POST -> 402 -> bayar via Hedera SDK -> retry dengan `X-Payment`.
+Automatic client: `x402/client.ts` (`fetchWithX402Payment`) does
+POST -> 402 -> pay via Hedera SDK -> retry with `X-Payment`.
 
-## 2. Pembayaran (blockchain/payment.ts)
+## 2. Payment (blockchain/payment.ts)
 
-Urutan di dalam `payForService`:
+Order inside `payForService`:
 
-1. **Spending guard** (`apps/server/src/guards.ts`) — deterministik, sebelum signing:
-   jumlah > 0, <= max/tx ($0.03), total sesi <= max/sesi ($0.10),
-   penerima ada di allowlist seller, dan di atas ambang persetujuan manusia
-   ($0.03) butuh persetujuan manusia. Pelanggaran -> throw, tidak ada signing.
+1. **Spending guard** (`apps/server/src/guards.ts`) — deterministic, before signing:
+   amount > 0, <= max/tx ($0.03), session total <= max/session ($0.10),
+   recipient on the seller allowlist, and above the human-approval threshold
+   ($0.03) human approval is required. Violation -> throw, no signing.
 2. **Transfer** via Hedera JS SDK — HBAR (`TransferTransaction`, Hbar)
-   atau USDC testnet (`0.0.429274`, 6 desimal, butuh token association).
-3. **Receipt** berisi `txId` + link HashScan (`https://hashscan.io/testnet/transaction/{txId}`).
+   or USDC testnet (`0.0.429274`, 6 decimals, needs token association).
+3. **Receipt** contains `txId` + HashScan link (`https://hashscan.io/testnet/transaction/{txId}`).
 
-## 3. Verifikasi sebelum eksekusi
+## 3. Verification before execution
 
-Buyer Agent memverifikasi tiap receipt di Mirror Node (atau mock bila mode MOCK).
-Gagal verifikasi -> job dibatalkan, service agent TIDAK jalan.
+The Buyer Agent verifies each receipt on the Mirror Node (or mock in MOCK mode).
+Failed verification -> job cancelled, service agent does NOT run.
 
-## 4. Audit HCS (blockchain/audit.ts)
+## 4. HCS audit (blockchain/audit.ts)
 
-Setelah layanan selesai, Audit Agent mengirim SATU pesan JSON per pembayaran
-ke HCS topic — format persis sesuai rencana:
+After the service completes, the Audit Agent sends ONE JSON message per payment
+to the HCS topic — format exactly per plan:
 
 ```json
 {
@@ -63,9 +63,9 @@ ke HCS topic — format persis sesuai rencana:
   "amount": 0.015,
   "token": "HBAR",
   "paymentTxId": "0.0.1001@1700000000.000000000",
-  "resultHash": "<sha256 hex dari hasil layanan>",
+  "resultHash": "<sha256 hex of the service result>",
   "timestamp": "2026-12-02T01:00:00.000Z"
 }
 ```
 
-Tidak ada prompt pribadi / private key di pesan HCS — hanya hash hasil.
+No private prompts / private keys in HCS messages — only the result hash.

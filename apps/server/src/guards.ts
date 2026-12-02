@@ -1,5 +1,5 @@
-// Spending guard DETERMINISTIK — murni kode, bukan keputusan LLM.
-// Dipanggil SEBELUM signing apa pun. Pelanggaran -> throw, tidak ada pembayaran.
+// DETERMINISTIC spending guard — pure code, not an LLM decision.
+// Called BEFORE any signing. Violation -> throw, no payment happens.
 export interface GuardInput {
   amountUsd: number;
   recipientAccountId: string;
@@ -24,30 +24,30 @@ export class SpendingGuardError extends Error {
 export function checkSpendingGuard(input: GuardInput, limits: GuardLimits): void {
   const { amountUsd, recipientAccountId, sessionSpentUsd } = input;
   if (!Number.isFinite(amountUsd) || amountUsd <= 0) {
-    throw new SpendingGuardError("INVALID_AMOUNT", `Jumlah tidak valid: ${amountUsd}. Harus > 0.`);
+    throw new SpendingGuardError("INVALID_AMOUNT", `Invalid amount: ${amountUsd}. Must be > 0.`);
   }
   if (amountUsd > limits.maxPerTxUsd) {
     throw new SpendingGuardError(
       "EXCEEDS_MAX_PER_TX",
-      `Jumlah $${amountUsd.toFixed(4)} melebihi batas per transaksi $${limits.maxPerTxUsd.toFixed(2)}. Ditolak sebelum signing.`,
+      `Amount $${amountUsd.toFixed(4)} exceeds the per-transaction limit $${limits.maxPerTxUsd.toFixed(2)}. Rejected before signing.`,
     );
   }
   if (sessionSpentUsd + amountUsd > limits.maxSessionUsd) {
     throw new SpendingGuardError(
       "EXCEEDS_MAX_SESSION",
-      `Total sesi $${(sessionSpentUsd + amountUsd).toFixed(4)} melebihi batas sesi $${limits.maxSessionUsd.toFixed(2)} (terpakai $${sessionSpentUsd.toFixed(4)}). Ditolak sebelum signing.`,
+      `Session total $${(sessionSpentUsd + amountUsd).toFixed(4)} exceeds the session limit $${limits.maxSessionUsd.toFixed(2)} (used $${sessionSpentUsd.toFixed(4)}). Rejected before signing.`,
     );
   }
   if (!limits.allowlistedRecipients.includes(recipientAccountId)) {
     throw new SpendingGuardError(
       "RECIPIENT_NOT_ALLOWLISTED",
-      `Penerima ${recipientAccountId} tidak ada di allowlist seller terdaftar. Ditolak sebelum signing.`,
+      `Recipient ${recipientAccountId} is not in the allowlist of registered sellers. Rejected before signing.`,
     );
   }
   if (amountUsd > limits.requireHumanApprovalAboveUsd) {
     throw new SpendingGuardError(
       "REQUIRES_HUMAN_APPROVAL",
-      `Jumlah $${amountUsd.toFixed(4)} di atas ambang persetujuan manusia $${limits.requireHumanApprovalAboveUsd.toFixed(2)}. Butuh persetujuan manusia sebelum signing.`,
+      `Amount $${amountUsd.toFixed(4)} is above the human-approval threshold $${limits.requireHumanApprovalAboveUsd.toFixed(2)}. Human approval is required before signing.`,
     );
   }
 }

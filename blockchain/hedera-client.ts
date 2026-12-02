@@ -1,6 +1,6 @@
-// Hedera client: mode LIVE (Hedera JS SDK, testnet) dan mode MOCK (tanpa kredensial).
-// LIVE: transfer HBAR / USDC, verifikasi via Mirror Node, submit pesan HCS.
-// MOCK: semua operasi mengembalikan tx ID / sequence mock deterministik — tidak ada network call.
+// Hedera client: LIVE mode (Hedera JS SDK, testnet) and MOCK mode (no credentials).
+// LIVE: HBAR / USDC transfers, verification via Mirror Node, HCS message submission.
+// MOCK: all operations return deterministic mock tx IDs / sequences — no network calls.
 import { Client, AccountId, PrivateKey, TransferTransaction, Hbar, TokenId, TopicMessageSubmitTransaction } from "@hashgraph/sdk";
 import * as crypto from "crypto";
 
@@ -76,7 +76,7 @@ export class HederaClient {
       const txId = this.mockTxId("usdc");
       return { txId, status: "SUCCESS (mock)", hashscanUrl: hashscanTxUrl(this.opts.network, txId), mock: true };
     }
-    // USDC punya 6 desimal. Akun pengirim & penerima harus sudah associate token.
+    // USDC has 6 decimals. Sender & receiver accounts must already be associated with the token.
     const units = Math.round(amountUsdc * 1e6);
     const tx = await new TransferTransaction()
       .addTokenTransfer(tokenId, AccountId.fromString(this.opts.operatorAccountId), -units)
@@ -88,43 +88,43 @@ export class HederaClient {
     return { txId, status: receipt.status.toString(), hashscanUrl: hashscanTxUrl(this.opts.network, txId), mock: false };
   }
 
-  /** Verifikasi pembayaran di Mirror Node testnet. Mock: txId "mock-*" valid bila amount cocok. */
+  /** Verify a payment on Mirror Node testnet. Mock: a "mock-*" txId is valid if the amount matches. */
   async verifyPayment(txId: string, expectedRecipient: string, expectedAmount: number, token: "HBAR" | "USDC"): Promise<VerificationResult> {
     if (this.mode === "mock") {
-      if (!txId.startsWith("mock-")) return { valid: false, reason: `Mock mode: txId ${txId} bukan tx mock (harus diawali mock-).`, txId };
-      return { valid: true, reason: "Mock verification: txId mock diterima (mode MOCK, tanpa cek Mirror Node).", txId, amount: expectedAmount, recipient: expectedRecipient };
+      if (!txId.startsWith("mock-")) return { valid: false, reason: `Mock mode: txId ${txId} is not a mock tx (must start with mock-).`, txId };
+      return { valid: true, reason: "Mock verification: mock txId accepted (MOCK mode, no Mirror Node check).", txId, amount: expectedAmount, recipient: expectedRecipient };
     }
     try {
-      // Mirror Node minta format dash: 0.0.X-seconds-nanos, bukan format SDK
-      // "0.0.X@seconds.nanos" (format itu dijawab HTTP 400).
+      // Mirror Node wants the dash format: 0.0.X-seconds-nanos, not the SDK
+      // "0.0.X@seconds.nanos" format (that format gets an HTTP 400).
       const [acct, ts] = txId.split("@");
       const mirrorTxId = ts ? `${acct}-${ts.replace(".", "-")}` : txId;
-      // Mirror Node butuh beberapa detik untuk mengindeks tx baru — retry bila 404.
+      // Mirror Node needs a few seconds to index a new tx — retry on 404.
       let lastStatus = 0;
       for (let attempt = 1; attempt <= 6; attempt++) {
         const res = await fetch(`${MIRROR[this.opts.network]}/api/v1/transactions/${encodeURIComponent(mirrorTxId)}`);
         lastStatus = res.status;
         if (res.ok) {
           const data: any = await res.json();
-          // Endpoint ini mengembalikan {"transactions": [...]}, bukan satu objek.
+          // This endpoint returns {"transactions": [...]}, not a single object.
           const tx = Array.isArray(data.transactions) ? data.transactions[0] : data;
           if (tx) {
-            if (String(tx.result).toLowerCase() !== "success") return { valid: false, reason: `Mirror Node: result transaksi = ${tx.result}, bukan success.`, txId };
+            if (String(tx.result).toLowerCase() !== "success") return { valid: false, reason: `Mirror Node: transaction result = ${tx.result}, not success.`, txId };
             const transfers: any[] = token === "HBAR" ? tx.transfers ?? [] : (tx.token_transfers ?? []);
             const hit = transfers.find((t) => t.account === expectedRecipient && t.amount > 0);
-            if (!hit) return { valid: false, reason: `Mirror Node: tidak ada transfer ${token} ke ${expectedRecipient} pada ${txId}.`, txId };
-            return { valid: true, reason: "Terverifikasi di Mirror Node testnet.", txId, amount: hit.amount, recipient: expectedRecipient };
+            if (!hit) return { valid: false, reason: `Mirror Node: no ${token} transfer to ${expectedRecipient} on ${txId}.`, txId };
+            return { valid: true, reason: "Verified on Mirror Node testnet.", txId, amount: hit.amount, recipient: expectedRecipient };
           }
         }
         if (attempt < 6) await new Promise((r) => setTimeout(r, 2000));
       }
-      return { valid: false, reason: `Mirror Node: transaksi ${txId} tidak ditemukan (HTTP ${lastStatus}).`, txId };
+      return { valid: false, reason: `Mirror Node: transaction ${txId} not found (HTTP ${lastStatus}).`, txId };
     } catch (e: any) {
-      return { valid: false, reason: `Verifikasi Mirror Node gagal: ${e.message}`, txId };
+      return { valid: false, reason: `Mirror Node verification failed: ${e.message}`, txId };
     }
   }
 
-  /** Kirim pesan audit ke HCS topic. Mengembalikan sequence / message ID. */
+  /** Send an audit message to the HCS topic. Returns the sequence / message ID. */
   async submitHcsMessage(message: Record<string, unknown>): Promise<{ sequence: string; mock: boolean; topicId: string }> {
     const topicId = this.opts.hcsTopicId || "";
     if (this.mode === "mock" || !topicId) {

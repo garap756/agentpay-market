@@ -1,5 +1,5 @@
-// Config: dibaca dari process.env + file .env di root repo (parser manual, tanpa dep dotenv).
-// Tanpa kredensial -> mode MOCK otomatis. Private key TIDAK PERNAH ditulis ke log/HCS.
+// Config: read from process.env + the .env file at the repo root (manual parser, no dotenv dep).
+// Without credentials -> automatic MOCK mode. Private keys are NEVER written to logs/HCS.
 import * as fs from "fs";
 import * as path from "path";
 
@@ -70,7 +70,7 @@ export const config: AppConfig = {
 
 export const mockModeReason = config.mockMode
   ? hasBuyerCreds
-    ? "MOCK_MODE=true di .env"
-    : "kredensial buyer tidak terisi (mode MOCK otomatis)"
+    ? "MOCK_MODE=true in .env"
+    : "buyer credentials not set (automatic MOCK mode)"
   : "";
 export const hasLiveHcs = !config.mockMode && hasHcsTopic;

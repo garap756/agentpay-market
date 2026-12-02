@@ -1,5 +1,5 @@
-// blockchain/audit.ts — Audit Agent: catat SERVICE_COMPLETED ke HCS.
-// Format PERSIS sesuai rencana. JANGAN simpan prompt pribadi / private key ke HCS.
+// blockchain/audit.ts — Audit Agent: record SERVICE_COMPLETED to HCS.
+// Format EXACTLY as planned. NEVER store personal prompts / private keys in HCS.
 import * as crypto from "crypto";
 import { HederaClient } from "./hedera-client";
 
