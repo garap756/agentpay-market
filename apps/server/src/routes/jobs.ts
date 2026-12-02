@@ -55,12 +55,35 @@ router.get("/jobs/:id", (req: Request, res: Response) => {
 router.get("/jobs/:id/stream", (req: Request, res: Response) => {
   const job = getJob(req.params.id);
   if (!job) return res.status(404).json({ error: "Job not found" });
-  res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
-  const send = (e: JobEvent) => res.write(`data: ${JSON.stringify(e)}\n\n`);
+  // Anti-buffering headers: proxies (incl. the Next.js rewrite proxy, which
+  // otherwise gzips + holds the stream) must forward each chunk immediately.
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+    "Content-Encoding": "identity",
+  });
+  const send = (e: JobEvent) => {
+    if (res.writableEnded) return; // stream already closed by a terminal event
+    res.write(`data: ${JSON.stringify(e)}\n\n`);
+    // A live job finishes after the stream opened: close the stream with a
+    // `done` event so the client (and any proxy buffer) flushes and the
+    // EventSource terminates instead of hanging open forever.
+    if (e.step === "completed" || e.step === "failed") {
+      res.write(`data: ${JSON.stringify({ step: "done", message: `Job ${job.status}.`, at: new Date().toISOString() })}\n\n`);
+      res.end();
+    }
+  };
   job.events.forEach(send);
   if (job.status !== "running") {
-    res.write(`data: ${JSON.stringify({ step: "done", message: `Job ${job.status}.`, at: new Date().toISOString() })}\n\n`);
-    return res.end();
+    // Job already finished before the stream opened: `send` above already
+    // wrote `done` + ended the response for the terminal event.
+    if (!res.writableEnded) {
+      res.write(`data: ${JSON.stringify({ step: "done", message: `Job ${job.status}.`, at: new Date().toISOString() })}\n\n`);
+      res.end();
+    }
+    return;
   }
   const unsub = subscribeJob(job.id, send);
   req.on("close", () => { unsub(); });

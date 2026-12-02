@@ -28,8 +28,23 @@ export default function LivePaymentMonitor({ jobId, initialEvents }: { jobId: st
     seenRef.current = initialEvents.length;
   }, [jobId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Polling (refreshJob in page.tsx) keeps delivering newer event snapshots
+  // while the job runs; merge them in so the monitor is not frozen at the
+  // first snapshot when SSE stalls. SSE stays the live path; this is the
+  // fallback. Dedup matches the SSE handler (same at + message).
   useEffect(() => {
     if (!jobId) return;
+    setEvents((prev) => {
+      const fresh = initialEvents.filter((e) => !prev.some((p) => p.at === e.at && p.message === e.message));
+      return fresh.length ? [...prev, ...fresh] : prev;
+    });
+  }, [initialEvents, jobId]);
+
+  useEffect(() => {
+    if (!jobId) return;
+    // Once the job is done the stream already closed itself on `done`;
+    // don't open a second EventSource just because `done` flipped.
+    if (done) return;
     const es = new EventSource(`/api/jobs/${jobId}/stream`);
     es.onmessage = (msg) => {
       try {
